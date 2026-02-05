@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<!-- saved from url=(0237)file:///Users/matthewdenman/Library/Application%20Support/Claude/local-agent-mode-sessions/8f77db93-fbf6-4c18-bb2e-aece1fc37dfc/a00fdcfb-695a-4fc9-bc5b-c429f69d51b4/local_2bcee19e-faad-4dbe-b0a5-7aca8bddb917/outputs/crossword-puzzle.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crossword Puzzle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .crossword {
+            display: grid;
+            gap: 2px;
+            margin: 0 auto 30px;
+            justify-content: center;
+            grid-template-columns: repeat(12, 34px);
+            grid-template-rows: repeat(14, 34px);
+            touch-action: none;
+        }
+
+        .cell {
+            width: 34px;
+            height: 34px;
+            border: 2px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .cell.black {
+            background: #333;
+            border: none;
+            cursor: default;
+        }
+
+        .cell.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .cell.correct {
+            background: #48bb78;
+            color: white;
+            border-color: #48bb78;
+        }
+
+        .cell input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            background: transparent;
+            color: inherit;
+            outline: none;
+            caret-color: transparent;
+        }
+
+        .cell-number {
+            position: absolute;
+            top: 1px;
+            left: 2px;
+            font-size: 9px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .clue-popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            z-index: 1000;
+            max-width: 320px;
+            width: 90%;
+        }
+
+        .clue-popup.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -45%);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
+        }
+
+        .clue-popup h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .clue-popup p {
+            color: #555;
+            font-size: 16px;
+            line-height: 1.5;
+            white-space: pre-line;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        .completion-message {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            z-index: 1001;
+            text-align: center;
+            max-width: 380px;
+            width: 90%;
+        }
+
+        .completion-message.show {
+            display: block;
+            animation: celebrationPop 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes celebrationPop {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .completion-message h2 {
+            color: white;
+            font-size: 28px;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .completion-message p {
+            color: white;
+            font-size: 18px;
+            line-height: 1.6;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .instructions {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Crossword Puzzle</h1>
+        <div class="crossword" id="crossword"><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell" data-has-clue="true" data-word-numbers="1" data-clues="1. Let us (contraction)"><span class="cell-number">1</span><input maxlength="1" data-row="2" data-col="2" data-answer="L"></div><div class="cell"><input maxlength="1" data-row="2" data-col="3" data-answer="E"></div><div class="cell" data-has-clue="true" data-word-numbers="1,7" data-clues="1. Let us (contraction)
+
+7. Definite article"><span class="cell-number">1/7</span><input maxlength="1" data-row="2" data-col="4" data-answer="T"></div><div class="cell"><input maxlength="1" data-row="2" data-col="5" data-answer="S"></div><div class="cell black"></div><div class="cell black"></div><div class="cell" data-has-clue="true" data-word-numbers="2" data-clues="2. Leave or depart"><span class="cell-number">2</span><input maxlength="1" data-row="2" data-col="8" data-answer="G"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell"><input maxlength="1" data-row="3" data-col="4" data-answer="H"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell"><input maxlength="1" data-row="3" data-col="8" data-answer="O"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell"><input maxlength="1" data-row="4" data-col="4" data-answer="E"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell" data-has-clue="true" data-word-numbers="3,6" data-clues="3. Some place or another
+
+6. Look at with your eyes"><span class="cell-number">3/6</span><input maxlength="1" data-row="6" data-col="2" data-answer="S"></div><div class="cell"><input maxlength="1" data-row="6" data-col="3" data-answer="O"></div><div class="cell" data-has-clue="true" data-word-numbers="11" data-clues="11. Small rodent; also a computer device"><span class="cell-number">11</span><input maxlength="1" data-row="6" data-col="4" data-answer="M"></div><div class="cell"><input maxlength="1" data-row="6" data-col="5" data-answer="E"></div><div class="cell"><input maxlength="1" data-row="6" data-col="6" data-answer="W"></div><div class="cell" data-has-clue="true" data-word-numbers="8" data-clues="8. A building to live in"><span class="cell-number">8</span><input maxlength="1" data-row="6" data-col="7" data-answer="H"></div><div class="cell"><input maxlength="1" data-row="6" data-col="8" data-answer="E"></div><div class="cell"><input maxlength="1" data-row="6" data-col="9" data-answer="R"></div><div class="cell"><input maxlength="1" data-row="6" data-col="10" data-answer="E"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell"><input maxlength="1" data-row="7" data-col="2" data-answer="E"></div><div class="cell black"></div><div class="cell"><input maxlength="1" data-row="7" data-col="4" data-answer="O"></div><div class="cell black"></div><div class="cell black"></div><div class="cell"><input maxlength="1" data-row="7" data-col="7" data-answer="O"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell"><input maxlength="1" data-row="8" data-col="2" data-answer="E"></div><div class="cell black"></div><div class="cell"><input maxlength="1" data-row="8" data-col="4" data-answer="U"></div><div class="cell black"></div><div class="cell black"></div><div class="cell"><input maxlength="1" data-row="8" data-col="7" data-answer="U"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell"><input maxlength="1" data-row="9" data-col="4" data-answer="S"></div><div class="cell black"></div><div class="cell black"></div><div class="cell"><input maxlength="1" data-row="9" data-col="7" data-answer="S"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell"><input maxlength="1" data-row="10" data-col="4" data-answer="E"></div><div class="cell black"></div><div class="cell black"></div><div class="cell"><input maxlength="1" data-row="10" data-col="7" data-answer="E"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell" data-has-clue="true" data-word-numbers="4" data-clues="4. Pleasantly hot; not cold"><span class="cell-number">4</span><input maxlength="1" data-row="11" data-col="2" data-answer="W"></div><div class="cell"><input maxlength="1" data-row="11" data-col="3" data-answer="A"></div><div class="cell"><input maxlength="1" data-row="11" data-col="4" data-answer="R"></div><div class="cell"><input maxlength="1" data-row="11" data-col="5" data-answer="M"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell" data-has-clue="true" data-word-numbers="10" data-clues="10. Definite article"><span class="cell-number">10</span><input maxlength="1" data-row="11" data-col="9" data-answer="T"></div><div class="cell" data-has-clue="true" data-word-numbers="5" data-clues="5. Also; in addition to"><span class="cell-number">5</span><input maxlength="1" data-row="11" data-col="10" data-answer="A"></div><div class="cell" data-has-clue="true" data-word-numbers="9" data-clues="9. In favor of; intended to belong to"><span class="cell-number">9</span><input maxlength="1" data-row="11" data-col="11" data-answer="F"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell"><input maxlength="1" data-row="12" data-col="9" data-answer="H"></div><div class="cell"><input maxlength="1" data-row="12" data-col="10" data-answer="N"></div><div class="cell"><input maxlength="1" data-row="12" data-col="11" data-answer="O"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell black"></div><div class="cell"><input maxlength="1" data-row="13" data-col="9" data-answer="E"></div><div class="cell"><input maxlength="1" data-row="13" data-col="10" data-answer="D"></div><div class="cell"><input maxlength="1" data-row="13" data-col="11" data-answer="R"></div></div>
+        <div class="instructions">
+            Tap the first letter of any word to see the clue!
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="clue-popup" id="cluePopup">
+        <h3 id="clueDirection"></h3>
+        <p id="clueText"></p>
+    </div>
+
+    <div class="completion-message" id="completionMessage">
+        <h2>🎉 You did it! 🎉</h2>
+        <p>Read in order.<br>I love you.<br>Name the date!</p>
+    </div>
+
+    <script>
+        const grid = [
+            ['', '', '', '', '', '', '', '', '', '', '', ''],
+            ['', '', '', '', '', '', '', '', '', '', '', ''],
+            ['', '', '1L', 'E', '1/7T', 'S', '', '', '2G', '', '', ''],
+            ['', '', '', '', 'H', '', '', '', 'O', '', '', ''],
+            ['', '', '', '', 'E', '', '', '', '', '', '', ''],
+            ['', '', '', '', '', '', '', '', '', '', '', ''],
+            ['', '', '3/6S', 'O', '11M', 'E', 'W', '8H', 'E', 'R', 'E', ''],
+            ['', '', 'E', '', 'O', '', '', 'O', '', '', '', ''],
+            ['', '', 'E', '', 'U', '', '', 'U', '', '', '', ''],
+            ['', '', '', '', 'S', '', '', 'S', '', '', '', ''],
+            ['', '', '', '', 'E', '', '', 'E', '', '', '', ''],
+            ['', '', '4W', 'A', 'R', 'M', '', '', '', '10T', '5A', '9F'],
+            ['', '', '', '', '', '', '', '', '', 'H', 'N', 'O'],
+            ['', '', '', '', '', '', '', '', '', 'E', 'D', 'R']
+        ];
+
+        const answers = {
+            '1': { answer: 'LETS', cells: [[2,2], [2,3], [2,4], [2,5]], clue: "Let us (contraction)", number: 1 },
+            '2': { answer: 'GO', cells: [[2,8], [3,8]], clue: "Leave or depart", number: 2 },
+            '3': { answer: 'SOMEWHERE', cells: [[6,2], [6,3], [6,4], [6,5], [6,6], [6,7], [6,8], [6,9], [6,10]], clue: "Some place or another", number: 3 },
+            '4': { answer: 'WARM', cells: [[11,2], [11,3], [11,4], [11,5]], clue: "Pleasantly hot; not cold", number: 4 },
+            '5': { answer: 'AND', cells: [[11,10], [12,10], [13,10]], clue: "Also; in addition to", number: 5 },
+            '6': { answer: 'SEE', cells: [[6,2], [7,2], [8,2]], clue: "Look at with your eyes", number: 6 },
+            '7': { answer: 'THE', cells: [[2,4], [3,4], [4,4]], clue: "Definite article", number: 7 },
+            '8': { answer: 'HOUSE', cells: [[6,7], [7,7], [8,7], [9,7], [10,7]], clue: "A building to live in", number: 8 },
+            '9': { answer: 'FOR', cells: [[11,11], [12,11], [13,11]], clue: "In favor of; intended to belong to", number: 9 },
+            '10': { answer: 'THE', cells: [[11,9], [12,9], [13,9]], clue: "Definite article", number: 10 },
+            '11': { answer: 'MOUSE', cells: [[6,4], [7,4], [8,4], [9,4], [10,4]], clue: "Small rodent; also a computer device", number: 11 }
+        };
+
+        const crosswordEl = document.getElementById('crossword');
+        const overlayEl = document.getElementById('overlay');
+        const cluePopupEl = document.getElementById('cluePopup');
+        const clueDirectionEl = document.getElementById('clueDirection');
+        const clueTextEl = document.getElementById('clueText');
+        const completionMessageEl = document.getElementById('completionMessage');
+
+        let currentCell = null;
+        const cellElements = [];
+
+        // Create grid
+        for (let row = 0; row < grid.length; row++) {
+            cellElements[row] = [];
+            for (let col = 0; col < grid[row].length; col++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+
+                const cellValue = grid[row][col];
+
+                if (cellValue === '') {
+                    cell.classList.add('black');
+                } else {
+                    // Check if this cell has number(s) prefix
+                    let displayNumbers = [];
+                    let actualLetter = cellValue;
+
+                    // Handle formats like "1L", "1/7T", "3/6S"
+                    const match = cellValue.match(/^([\d\/]+)([A-Z])$/);
+                    if (match) {
+                        displayNumbers = match[1].split('/');
+                        actualLetter = match[2];
+                    }
+
+                    const input = document.createElement('input');
+                    input.maxLength = 1;
+                    input.dataset.row = row;
+                    input.dataset.col = col;
+                    input.dataset.answer = actualLetter;
+
+                    // Add cell number if present
+                    if (displayNumbers.length > 0) {
+                        const number = document.createElement('span');
+                        number.className = 'cell-number';
+                        number.textContent = displayNumbers.join('/');
+                        cell.appendChild(number);
+
+                        // Mark as having clue(s)
+                        cell.dataset.hasClue = 'true';
+                        cell.dataset.wordNumbers = displayNumbers.join(',');
+
+                        // Store clue(s)
+                        const clues = displayNumbers.map(num => {
+                            const wordData = answers[num];
+                            return wordData ? `${num}. ${wordData.clue}` : '';
+                        }).filter(c => c).join('\n\n');
+                        cell.dataset.clues = clues;
+                    }
+
+                    cell.appendChild(input);
+
+                    // Click to show clue (only on numbered cells)
+                    cell.addEventListener('click', () => {
+                        if (cell.dataset.hasClue === 'true') {
+                            showClue(cell);
+                        }
+                    });
+
+                    // Input handling
+                    input.addEventListener('input', (e) => {
+                        e.target.value = e.target.value.toUpperCase();
+                        checkCell(row, col, e.target.value);
+                    });
+
+                    // Mobile keyboard handling
+                    input.addEventListener('focus', () => {
+                        currentCell = cell;
+                        cell.classList.add('active');
+                    });
+
+                    input.addEventListener('blur', () => {
+                        cell.classList.remove('active');
+                    });
+                }
+
+                crosswordEl.appendChild(cell);
+                cellElements[row][col] = cell;
+            }
+        }
+
+        function showClue(cell) {
+            const numbers = cell.dataset.wordNumbers;
+            clueDirectionEl.textContent = numbers.split(',').length > 1 ? numbers.replace(',', '/') : numbers;
+            clueTextEl.textContent = cell.dataset.clues;
+            overlayEl.classList.add('show');
+            cluePopupEl.classList.add('show');
+
+            // Focus the input
+            const input = cell.querySelector('input');
+            if (input) {
+                setTimeout(() => input.focus(), 100);
+            }
+        }
+
+        overlayEl.addEventListener('click', () => {
+            overlayEl.classList.remove('show');
+            cluePopupEl.classList.remove('show');
+        });
+
+        function checkCell(row, col, value) {
+            const cell = cellElements[row][col];
+            const input = cell.querySelector('input');
+            const correctAnswer = input.dataset.answer;
+
+            if (value === correctAnswer) {
+                cell.classList.add('correct');
+                checkCompletion();
+            } else {
+                cell.classList.remove('correct');
+            }
+        }
+
+        function checkCompletion() {
+            let allCorrect = true;
+            for (let row = 0; row < grid.length; row++) {
+                for (let col = 0; col < grid[row].length; col++) {
+                    if (grid[row][col] !== '') {
+                        const cell = cellElements[row][col];
+                        if (!cell.classList.contains('correct')) {
+                            allCorrect = false;
+                            break;
+                        }
+                    }
+                }
+                if (!allCorrect) break;
+            }
+
+            if (allCorrect) {
+                setTimeout(() => {
+                    overlayEl.classList.add('show');
+                    completionMessageEl.classList.add('show');
+                }, 500);
+            }
+        }
+    </script>
+
+</body></html>
